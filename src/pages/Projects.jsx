@@ -19,11 +19,14 @@ const Projects = () => {
   const [apiError, setApiError] = useState("");
 
   const technologies = useMemo(() => ["All", ...new Set(projects.flatMap((project) => project.technologies))], []);
-  const filteredProjects = useMemo(() => projects.filter((project) => {
-    const matchesSearch = project.title.toLowerCase().includes(search.trim().toLowerCase());
-    const matchesTechnology = technology === "All" || project.technologies.includes(technology);
-    return matchesSearch && matchesTechnology;
-  }), [search, technology]);
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter((project) => {
+        const matchesSearch = project.title.toLowerCase().includes(search.trim().toLowerCase());
+        const matchesTechnology = technology === "All" || project.technologies.includes(technology);
+        return matchesSearch && matchesTechnology;
+    })
+ }, [search, technology]); 
 
   const fetchRepositories = async (signal) => {
     setApiStatus("loading");
