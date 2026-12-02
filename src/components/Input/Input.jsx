@@ -1,15 +1,63 @@
+import { useId } from "react";
 import "./Input.css";
 
-const Input = ({label, type="text", placeholder, value, onChange, error, disabled=false,id}) => {
+const Input = ({
+  as = "input",
+  label,
+  type = "text",
+  placeholder,
+  value = "",
+  onChange,
+  error,
+  disabled = false,
+  id,
+  name,
+  rows = 5,
+  onBlur,
+  classNames = {},
+}) => {
+  const isTextarea = as === "textarea";
+  const generatedId = useId();
+  const controlId = id || generatedId;
+  const errorId = error && controlId ? `${controlId}-error` : undefined;
+  const controlClassName = classNames.control
+    ? `input-control-custom ${classNames.control}`
+    : "";
+
+  const controlProps = {
+    id: controlId,
+    name,
+    placeholder,
+    value,
+    onChange: (event) => onChange(event.target.value),
+    onBlur,
+    disabled,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": errorId,
+    className: controlClassName,
+  };
+
   return (
-    <div className="input-group">
-      <label htmlFor={id}>{label}</label>
+    <div className={`input-group ${classNames.wrapper !== undefined ? "input-wrapper-custom" : ""} ${classNames.label ? "input-label-custom" : ""} ${classNames.error ? "input-error-custom" : ""} ${classNames.wrapper || ""}`}>
+      {label && (
+        <label htmlFor={controlId} className={classNames.label || "input-label"}>
+          {label}
+        </label>
+      )}
 
-      <input id={id} type={type} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} aria-invalid={Boolean(error)}/>
+      {isTextarea ? (
+        <textarea {...controlProps} rows={rows} />
+      ) : (
+        <input {...controlProps} type={type} />
+      )}
 
-      {error && <p className="input-error">{error}</p>}
+      {error && (
+        <p id={errorId} className={`input-error ${classNames.error ? "input-error-custom" : ""} ${classNames.error || ""}`}>
+          {error}
+        </p>
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default Input
+export default Input;
