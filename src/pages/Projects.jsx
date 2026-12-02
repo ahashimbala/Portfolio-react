@@ -4,6 +4,7 @@ import ProjectCard from "../components/ProjectCard/ProjectCard";
 import Input from "../components/Input/Input";
 import Button from "../components/Button/Button";
 import Feedback from "../components/Feedback/Feedback";
+import RepositoryCard from "../components/RepositoryCard/RepositoryCard.jsx";
 
 const projects = [
   { title: "Elevoni Farms", description: "An agri-tech marketplace connecting farmers and buyers, with multilingual assistance and tools for recording sales.", technologies: ["React", "Node.js", "MongoDB", "AI"], link: "https://elevoni.com" },
@@ -74,7 +75,7 @@ const Projects = () => {
         {apiStatus === "loading" && <Feedback message="Loading repositories…" />}
         {apiStatus === "error" && <div className="api-error"><Feedback type="error" message={apiError} /><Button onClick={retryRepositories}>Retry</Button></div>}
         {apiStatus === "empty" && <Feedback type="info" message="No public repositories were returned." />}
-        {apiStatus === "success" && <div className="repo-grid">{repositories.map((repo) => <article className="repo-card" key={repo.id}><h3><a href={repo.html_url} target="_blank" rel="noreferrer">{repo.name}</a></h3><p>{repo.description || "No description provided."}</p><div className="repo-meta"><span>{repo.language || "Language not specified"}</span><span>★ {repo.stargazers_count}</span></div></article>)}</div>}
+        {apiStatus === "success" && <div className="repo-grid">{repositories.map((repo) => <RepositoryCard key={repo.id} repo={repo} variant="projects" />)}</div>}
       </section>
     </main>
   );
