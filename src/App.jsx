@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState, useRef } from 'react';
 import RepositoryCard from './components/RepositoryCard/RepositoryCard.jsx';
 import Input from './components/Input/Input.jsx';
 
@@ -120,8 +120,8 @@ function App() {
     </main>
     <footer className="mt-20 border-t border-zinc-200 dark:border-beige-800 bg-white dark:bg-beige-900"><div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10"><div className="flex flex-col items-center text-center"><img src="/images/logo.png" alt="Logo" className="w-24 dark:hidden"/><img src="/images/logo-dark.png" alt="Logo" className="w-24 hidden dark:block"/><p className="mt-3 text-xs sm:text-sm text-zinc-500 dark:text-stone-400">Software Engineering @ Cosmopolitan University, Abuja</p></div><div className="mt-8 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4"><p className="text-xs sm:text-sm text-zinc-500 dark:text-stone-400">© 2026 Abdullahi Hashim Bala. All rights reserved.</p><div className="flex gap-5 text-xs sm:text-sm"><a href="mailto:ahashimbala01@gmail.com">Email</a><a href="https://github.com/ahashimbala" target="_blank" rel="noreferrer">GitHub</a><a href="https://instagram.com/abdul_h.b" target="_blank" rel="noreferrer">Instagram</a></div></div></div></footer>
 
-    {selectedProject && <Modal onClose={()=>setSelectedProject(null)}><p className="text-xs font-mono uppercase text-amber-800 dark:text-amber-500">{selectedProject.label}</p><h2 className="text-2xl font-serif my-2">{selectedProject.title} — {selectedProject.subtitle}</h2><img src={selectedProject.image} alt={selectedProject.title} className="w-full rounded-xl my-4"/><p className="text-zinc-600 dark:text-stone-300">{selectedProject.description}</p><div className="flex flex-wrap gap-2 mt-4">{selectedProject.tech.map(t=><span key={t} className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-beige-800 text-xs font-mono border dark:border-beige-800">{t}</span>)}</div><div className="flex flex-wrap gap-3 mt-6">{selectedProject.demo&&<a href={selectedProject.demo} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-zinc-900 text-white dark:bg-stone-100 dark:text-stone-900">Live Demo ↗</a>}<a href="https://github.com/ahashimbala" target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full border dark:border-beige-800">GitHub ↗</a></div></Modal>}
-    {service && <Modal onClose={()=>setService(null)}><h2 className="text-2xl font-serif mb-3">{service.title}</h2><p className="mb-4 text-zinc-600 dark:text-stone-300">{service.body}</p><h3 className="font-semibold mb-2">Key Details</h3><ul className="list-disc pl-5 space-y-1">{service.points.map(point=><li key={point}>{point}</li>)}</ul></Modal>}
+    {selectedProject && <Modal titleId="project-modal-title" onClose={()=>setSelectedProject(null)}><p className="text-xs font-mono uppercase text-amber-800 dark:text-amber-500">{selectedProject.label}</p><h2 id="project-modal-title" className="text-2xl font-serif my-2">{selectedProject.title} — {selectedProject.subtitle}</h2><img src={selectedProject.image} alt={selectedProject.title} className="w-full rounded-xl my-4"/><p className="text-zinc-600 dark:text-stone-300">{selectedProject.description}</p><div className="flex flex-wrap gap-2 mt-4">{selectedProject.tech.map(t=><span key={t} className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-beige-800 text-xs font-mono border dark:border-beige-800">{t}</span>)}</div><div className="flex flex-wrap gap-3 mt-6">{selectedProject.demo&&<a href={selectedProject.demo} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-zinc-900 text-white dark:bg-stone-100 dark:text-stone-900">Live Demo ↗</a>}<a href="https://github.com/ahashimbala" target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full border dark:border-beige-800">GitHub ↗</a></div></Modal>}
+    {service && <Modal titleId="service-modal-title" onClose={()=>setService(null)}><h2 id="service-modal-title" className="text-2xl font-serif mb-3">{service.title}</h2><p className="mb-4 text-zinc-600 dark:text-stone-300">{service.body}</p><h3 className="font-semibold mb-2">Key Details</h3><ul className="list-disc pl-5 space-y-1">{service.points.map(point=><li key={point}>{point}</li>)}</ul></Modal>}
     {toast&&<div role="status" className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] rounded-xl bg-zinc-900 text-white px-5 py-3 shadow-xl text-sm">{toast}</div>}
   </>;
 }
@@ -129,6 +129,57 @@ function App() {
 function Stat({value,label}) { return <div className="p-3 rounded-xl bg-white dark:bg-beige-900 border dark:border-beige-800"><div className="font-mono font-bold text-lg text-amber-800 dark:text-amber-500 break-words">{value}</div><div className="text-xs text-zinc-500 font-medium dark:text-stone-400">{label}</div></div>; }
 function InfoCard({title,text,secondTitle,secondText}) { return <article className="border rounded-2xl p-6 bg-white dark:bg-beige-900 shadow-sm dark:border-beige-800"><h3 className="my-1 font-semibold">{title}</h3><p className="text-zinc-500 dark:text-stone-400 text-xs sm:text-sm leading-relaxed mb-3">{text}</p>{secondTitle&&<><h3 className="my-1 font-semibold">{secondTitle}</h3><p className="text-zinc-500 dark:text-stone-400 text-xs sm:text-sm leading-relaxed">{secondText}</p></>}</article>; }
 function RepoFeed({state,error,repos,onRetry}) { if(state==='loading')return <p className="text-sm text-zinc-500 dark:text-stone-400" role="status">Loading repositories…</p>; if(state==='error')return <div className="border rounded-xl p-4 text-sm dark:border-beige-800"><p className="text-red-600 mb-2">{error}</p><button onClick={onRetry} className="px-3 py-1.5 border rounded-full dark:border-beige-800">Retry</button></div>; if(state==='empty')return <p className="text-sm text-zinc-500 dark:text-stone-400">No public repositories were returned.</p>; return <div className="grid sm:grid-cols-2 gap-3">{repos.map(repo=><RepositoryCard key={repo.id} repo={repo} variant="home" />)}</div>; }
-function Modal({children,onClose}) { return <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="relative w-full max-w-3xl bg-white dark:bg-beige-900 border rounded-2xl shadow-2xl p-5 sm:p-8 my-4 max-h-[94vh] overflow-y-auto dark:border-beige-800"><button onClick={onClose} aria-label="Close modal" className="absolute top-3 right-3 text-2xl px-2">×</button>{children}</div></div>; }
+function Modal({children,onClose,titleId}) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeButtonRef.current?.focus();
+
+    const dialog = dialogRef.current;
+    const getFocusable = () => dialog?.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ) ?? [];
+
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(getFocusable()).filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const handleFocusIn = (event) => {
+      if (dialog && !dialog.contains(event.target)) closeButtonRef.current?.focus();
+    };
+
+    dialog?.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusIn);
+    return () => {
+      dialog?.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusIn);
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, []);
+
+  return <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="relative w-full max-w-3xl bg-white dark:bg-beige-900 border rounded-2xl shadow-2xl p-5 sm:p-8 my-4 max-h-[94vh] overflow-y-auto dark:border-beige-800">
+      <button type="button" ref={closeButtonRef} onClick={onClose} aria-label="Close modal" className="absolute top-3 right-3 text-2xl px-2">×</button>{children}
+    </div>
+  </div>;
+}
 
 export default App;
