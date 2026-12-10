@@ -52,7 +52,12 @@ const Input = ({
       )}
 
       {error && (
-        <p id={errorId} className={`input-error ${classNames.error ? "input-error-custom" : ""} ${classNames.error || ""}`}>
+        <p
+          id={errorId}
+          aria-live="polite"
+          aria-atomic="true"
+          className={`input-error ${classNames.error ? "input-error-custom" : ""} ${classNames.error || ""}`}
+        >
           {error}
         </p>
       )}
