@@ -5,7 +5,8 @@ const Navbar = () => {
     return (
         <header className="navbar">
             <Link to="/" className="navbar-brand">
-                <img src="/images/logo.png" alt="" />
+                <img className="logo-light" src="/images/logo.webp" alt="Abdul" width="1890" height="832" />
+                <img className="logo-dark" src="/images/logo-dark.webp" alt="Abdul" width="1890" height="832" />
                 <p>Software Engineer</p>
             </Link>
 

@@ -23,6 +23,19 @@
     object-fit: contain;
 }
 
+
+.navbar-brand .logo-dark {
+    display: none;
+}
+
+.dark .navbar-brand .logo-light {
+    display: none;
+}
+
+.dark .navbar-brand .logo-dark {
+    display: block;
+}
+
 .navbar-brand h2 {
     font-size: var(--font-size-xl);
     font-weight: var(--fontweight-bold);
