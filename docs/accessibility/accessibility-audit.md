@@ -74,3 +74,8 @@ The earlier attempt that ended with `NO_FCP` is excluded because it did not prod
 ## Overall assessment
 
 The project has meaningful accessibility work already in place and a strong developer-reported Lighthouse baseline. This review made narrowly scoped fixes to the active mobile navigation, focus visibility, project-card markup, heading order, and small status-text contrast. The Week 8 package is **partially verified**, not a declaration that the site is fully accessible. Complete the outstanding browser, automated, and screen-reader checks before making a full conformance claim.
+
+
+## Final contact error announcement refinement (16 December 2026)
+
+The `Input` component retains `aria-invalid` and `aria-describedby` and now renders a persistent `aria-live="polite"` / `aria-atomic="true"` error region. When there is no error the region is visually hidden; when an error exists it uses the existing visible error styling. This avoids relying on mounting a live region at the same moment its first message appears. A screen-reader test is still required before claiming the announcement is verified.

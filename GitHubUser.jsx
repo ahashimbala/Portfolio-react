@@ -1,65 +1,80 @@
-import { useState, useEffect } from "react";
-
+import { useCallback, useEffect, useState } from "react";
 
 const GitHubUser = () => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [username, setUsername] = useState("octocat");
-    const newURL = `https://api.github.com/users/${username}`
-    useEffect(()=> {
-        const controller = new AbortController();
-        getUser(controller.signal)
-        return ()=>{
-            controller.abort()
-        }
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [username, setUsername] = useState("octocat");
+  const newURL = `https://api.github.com/users/${username.trim()}`;
 
-    },[])
+  // Fetch data only; callers decide how and when to update component state.
+  const fetchUser = useCallback(async (signal) => {
+    if (!username.trim()) throw new Error("Enter a GitHub username.");
+    const response = await fetch(newURL, signal ? { signal } : undefined);
+    if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
+    return response.json();
+  }, [newURL, username]);
 
-    async function getUser(signal) {
-        if (username.trim() === ""){
-                return;
-            }
-        try {
-            setLoading(true);
-            setUser(null)
-            setError(null);
-            const response = await fetch(newURL, {signal: signal});
-             if (!response.ok) {
-                throw new Error(`HTTP Error: ${response.status}`);
-            }
-            const data = await response.json();
-            setUser(data);  
-        } catch (error) {
-             if (error.name === "AbortError") {
-                return;
-            }
-            setError(error.message);
-            console.log(error);
-        } finally {
-            setLoading(false);
-        }
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchUser(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setUser(data);
+        setError(null);
+        setLoading(false);
+      })
+      .catch((requestError) => {
+        if (requestError.name === "AbortError" || controller.signal.aborted) return;
+        setUser(null);
+        setError(requestError.message || "Unable to load this GitHub user.");
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [fetchUser]);
 
+  const handleUsernameChange = (event) => {
+    const nextUsername = event.target.value;
+    setUsername(nextUsername);
+    setLoading(Boolean(nextUsername.trim()));
+    setError(nextUsername.trim() ? null : "Enter a GitHub username.");
+    if (!nextUsername.trim()) setUser(null);
+  };
+
+  const handleSearch = () => {
+    if (!username.trim()) {
+      setError("Enter a GitHub username.");
+      setUser(null);
+      return;
     }
+    setLoading(true);
+    setError(null);
+    fetchUser()
+      .then((data) => { setUser(data); setError(null); })
+      .catch((requestError) => {
+        setUser(null);
+        setError(requestError.message || "Unable to load this GitHub user.");
+      })
+      .finally(() => setLoading(false));
+  };
+
   return (
     <div>
       <h1>GitHub User Search</h1>
       <label htmlFor="username">Enter a username:</label>
-      <input id="username" value={username} onChange={(event) => {
-        setUsername(event.target.value)
-      }} type="text" />
-      <button onClick={getUser}>Get a user's info</button>
-      {loading && <p>Loading user...</p>}
-      {error !== null && <p>The error is {error}</p>}
+      <input id="username" value={username} onChange={handleUsernameChange} type="text" />
+      <button onClick={handleSearch}>Get a user's info</button>
+      {loading && <p role="status">Loading user...</p>}
+      {error !== null && <p role="alert">The error is {error}</p>}
       {user !== null && (
         <div>
-            <p>Username: {user.login}</p>
-            <p>Name: {user.name}</p>
-            <img src={user.avatar_url} alt="GitHub Avatar" />
+          <p>Username: {user.login}</p>
+          <p>Name: {user.name || "Not provided"}</p>
+          <img src={user.avatar_url} alt={`${user.login}'s GitHub avatar`} />
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default GitHubUser
+export default GitHubUser;

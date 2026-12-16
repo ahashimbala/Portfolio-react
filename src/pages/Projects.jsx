@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/PageHeader/PageHeader";
 import ProjectCard from "../components/ProjectCard/ProjectCard";
 import Input from "../components/Input/Input";
@@ -29,29 +29,40 @@ const Projects = () => {
     })
  }, [search, technology]); 
 
-  const fetchRepositories = async (signal) => {
-    setApiStatus("loading");
+  const fetchRepositories = useCallback(async (signal) => {
+    const response = await fetch("https://api.github.com/users/ahashimbala/repos?sort=updated&per_page=6", { signal });
+    if (!response.ok) throw new Error(`GitHub returned ${response.status}. Please try again.`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected response from GitHub.");
+    return data;
+  }, []);
+
+  const applyRepositoriesResult = useCallback((data) => {
+    setRepositories(data);
     setApiError("");
-    try {
-      const response = await fetch("https://api.github.com/users/ahashimbala/repos?sort=updated&per_page=6", { signal });
-      if (!response.ok) throw new Error(`GitHub returned ${response.status}. Please try again.`);
-      const data = await response.json();
-      setRepositories(data);
-      setApiStatus(data.length ? "success" : "empty");
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      setApiError(error.message || "Unable to load repositories.");
-      setApiStatus("error");
-    }
-  };
+    setApiStatus(data.length ? "success" : "empty");
+  }, []);
+
+  const applyRepositoriesError = useCallback((error) => {
+    setApiError(error.message || "Unable to load repositories.");
+    setApiStatus("error");
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchRepositories(controller.signal);
+    fetchRepositories(controller.signal)
+      .then((data) => { if (!controller.signal.aborted) applyRepositoriesResult(data); })
+      .catch((error) => { if (error.name !== "AbortError" && !controller.signal.aborted) applyRepositoriesError(error); });
     return () => controller.abort();
-  }, []);
+  }, [fetchRepositories, applyRepositoriesResult, applyRepositoriesError]);
 
-  const retryRepositories = () => fetchRepositories();
+  const retryRepositories = () => {
+    setApiStatus("loading");
+    setApiError("");
+    fetchRepositories()
+      .then(applyRepositoriesResult)
+      .catch(applyRepositoriesError);
+  };
 
   return (
     <main className="projects-page">

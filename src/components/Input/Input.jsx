@@ -19,7 +19,7 @@ const Input = ({
   const isTextarea = as === "textarea";
   const generatedId = useId();
   const controlId = id || generatedId;
-  const errorId = error && controlId ? `${controlId}-error` : undefined;
+  const errorId = `${controlId}-error`;
   const controlClassName = classNames.control
     ? `input-control-custom ${classNames.control}`
     : "";
@@ -56,9 +56,11 @@ const Input = ({
           id={errorId}
           aria-live="polite"
           aria-atomic="true"
-          className={`input-error ${classNames.error ? "input-error-custom" : ""} ${classNames.error || ""}`}
+          className={error
+            ? `input-error ${classNames.error ? "input-error-custom" : ""} ${classNames.error || ""}`
+            : "sr-only"}
         >
-          {error}
+          {error || ""}
         </p>
       )}
     </div>

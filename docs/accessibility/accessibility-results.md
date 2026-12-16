@@ -69,3 +69,8 @@ No new Lighthouse or axe result could be obtained, so there is no numerical befo
 3. Manually test the new mobile-menu focus behaviour and contact focus outline in desktop and mobile layouts.
 4. Test the live-region error announcements with at least one real screen reader.
 5. Complete zoom/reflow and full theme/contrast checks.
+
+
+## Contact field error announcement update (16 December 2026)
+
+The active `Input` component now keeps the polite atomic error live-region element mounted, even when it is empty, and associates it with the control through `aria-describedby`. This is intended to provide a stable live region before validation text is inserted. The change is present in source; announcement behaviour still requires testing with a real screen reader. The seven Node tests cover validation/reducer logic only and do not test assistive-technology output.
