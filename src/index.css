@@ -1,3 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 /* Design tokens shared by the reusable component styles. */
 :root {
     color-scheme: light;
